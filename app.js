@@ -1,16 +1,36 @@
 (function () {
   const cfg = window.PROGRAM_CONFIG || {};
 
-  // Sticky Header
+  // Sticky Header & Mobile Quick-Action Bar
   const header = document.getElementById('site-header');
-  window.addEventListener(
-    'scroll',
-    function () {
-      if (window.scrollY > 24) header.classList.add('scrolled');
-      else header.classList.remove('scrolled');
-    },
-    { passive: true }
-  );
+  const stickyBar = document.getElementById('mobile-sticky-bar');
+  const regSection = document.getElementById('register');
+  let regInView = false;
+
+  function updateStickyUI() {
+    if (window.scrollY > 24) header.classList.add('scrolled');
+    else header.classList.remove('scrolled');
+
+    if (stickyBar) {
+      const modalOpen =
+        document.getElementById('confirm-modal')?.classList.contains('open') || false;
+      const shouldShow = window.scrollY > 420 && !regInView && !modalOpen;
+      stickyBar.classList.toggle('visible', shouldShow);
+    }
+  }
+
+  if (regSection && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      function (entries) {
+        regInView = entries[0] ? entries[0].isIntersecting : false;
+        updateStickyUI();
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(regSection);
+  }
+
+  window.addEventListener('scroll', updateStickyUI, { passive: true });
 
   // Mobile Menu
   const menuBtn = document.getElementById('mobile-menu-btn');
